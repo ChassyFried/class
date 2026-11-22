@@ -1,0 +1,10 @@
+.nothing {
+    color: whitesmoke;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    text-align: center;
+    background-color: rgb(55, 154, 55);
+    padding-top: 25px;
+    border-radius: 10px;
+    padding-bottom: 25px;
+}
+
