@@ -1,0 +1,77 @@
+#picture {
+  width: 200px;
+  height: 200px;
+}
+
+#ingredients {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+#error {
+  color: red;
+}
+
+select {
+  display: block;
+  width: 40%;
+  margin: 0 auto;
+  padding: 5px;
+  border-radius: 5px;
+  margin-bottom: 40px;
+  margin-top: 20px;
+}
+
+button {
+  display: block;
+  width: 20%;
+  margin: 0 auto;
+  border-radius: 5px;
+  padding: 10px;
+  color: whitesmoke;
+  background-color: rgb(109, 101, 101);
+}
+
+h2 {
+  display: block;
+  border-radius: 5px;
+  width: 40%;
+  margin: 0 auto;
+  padding: 20px;
+  margin-bottom: 20px;
+  color: whitesmoke;
+  background-color: rgb(109, 101, 101);
+}
+
+header {
+  display: block;
+  border-radius: 5px;
+  margin: 0 auto;
+  padding: 20px;
+  margin-bottom: 20px;
+  width: 80%;
+  background-color: rgb(109, 101, 101);
+}
+
+header h1 {
+  color: whitesmoke;
+}
+
+#addForm {
+  display: flex;
+  flex-direction: column;
+  width: 50%;
+  margin: 0 auto;
+  gap: 5px;
+}
+
+#submit {
+  margin-top: 20px;
+  margin-bottom: 20px;
+  width: 150px;
+}
+
+#addButton{
+  margin-bottom: 50px;
+}
