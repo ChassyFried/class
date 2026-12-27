@@ -14,11 +14,11 @@ header {
     }
 }
 
-a{
+a {
     color: black;
 }
 
-#blog {
+#post-list {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 20px;
