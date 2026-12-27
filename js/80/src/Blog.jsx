@@ -1,7 +1,9 @@
-
+import { Link, useParams } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 
 export default function Blog() {
+    const { id: postId } = useParams();
+
     const [post, setPost] = useState(null);
     const [author, setAuthor] = useState(null);
     const [comments, setComments] = useState([]);
@@ -9,18 +11,15 @@ export default function Blog() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
 
-    const params = new URLSearchParams(window.location.search);
-    const postId = params.get('id');
-
     useEffect(() => {
-        if (!postId || !/^\d+$/.test(postId)) {
-            setError(true);
-            setLoading(false);
-            return;
-        }
+
 
         async function fetchPost() {
             try {
+                if (!postId || !/^\d+$/.test(postId)) {
+                    throw new Error('Invalid post ID');
+                }
+
                 const response = await fetch(
                     `https://jsonplaceholder.typicode.com/posts/${postId}`
                 );
@@ -94,7 +93,9 @@ export default function Blog() {
 
     return (
         <main id="single-post">
-            <a href="/">Back to posts</a>
+            <Link className="backBtn" to="/">
+                Back to posts
+            </Link>
 
             <article className="post">
                 <h2>{post.title}</h2>

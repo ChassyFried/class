@@ -4,15 +4,16 @@
 
 body {
   margin: 8px;
+  background-color: #2a758d;
 }
 
 header {
   text-align: center;
-  background-color: lightblue;
-  max-width: 75%;
+  background-color: #1B4B5A;
+  max-width: 50%;
   margin: 30px auto 0;
   border-radius: 10px;
-  border: 5px solid black;
+  border: 5px solid #EBF6F9;
 
 }
 
@@ -21,20 +22,22 @@ header h1 {
   font-size: 2em;
   font-weight: bold;
   margin-block: 0.67em;
-  padding: 15px 20px
+  padding: 15px 20px;
+  color: #EBF6F9;
 }
 
 #post-list {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  margin-top: 50px;
+  gap: 50px;
+  margin: 50px 150px 0px;
+
 
 }
 
 .post {
-  background-color: lightblue;
-  border: 5px solid black;
+  background-color: #1B4B5A;
+  border: 5px solid #EBF6F9;
   border-radius: 10px;
   padding: 10px;
   cursor: pointer;
@@ -42,11 +45,27 @@ header h1 {
 }
 
 a {
-  color: black;
+  color: #EBF6F9;
   font-family: Georgia, 'Times New Roman', Times, serif;
 
 }
 
 .post:hover {
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.backBtn {
+  display: block;
+  width: fit-content;
+  padding: 10px;
+  margin: 30px auto;
+  background-color: #1B4B5A;
+  border: 4px solid #EBF6F9;
+  border-radius: 8px;
+  text-align: center;
+  text-decoration: none;
+}
+
+#single-post {
+  color: #EBF6F9;
 }

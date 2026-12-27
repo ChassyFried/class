@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 
 export default function BlogList() {
     const [posts, setPosts] = useState([]);
@@ -16,9 +17,9 @@ export default function BlogList() {
                 {posts.map(post => (
                     <article className="post" key={post.id}>
                         <h2>
-                            <a href={`/?id=${post.id}`}>
+                            <Link to={`/blog/${post.id}`}>
                                 {post.title}
-                            </a>
+                            </Link>
                         </h2>
                     </article>
                 ))}
