@@ -2,50 +2,48 @@ import { Link, useParams } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 
 export default function Blog() {
-    const { id: postId } = useParams();
+    const { id: userId } = useParams();
 
-    const [post, setPost] = useState(null);
-    const [author, setAuthor] = useState(null);
-    const [comments, setComments] = useState([]);
-    const [showComments, setShowComments] = useState(false);
+    const [user, setUser] = useState(null);
+    const [posts, setPosts] = useState([]);
+    const [comments, setComments] = useState({});
+    const [showComments, setShowComments] = useState({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
 
     useEffect(() => {
-
-
-        async function fetchPost() {
+        async function fetchUser() {
             try {
-                if (!postId || !/^\d+$/.test(postId)) {
-                    throw new Error('Invalid post ID');
-                }
-
-                const response = await fetch(
-                    `https://jsonplaceholder.typicode.com/posts/${postId}`
-                );
-
-                if (!response.ok) {
-                    throw new Error('Post not found');
-                }
-
-                const postData = await response.json();
-
-                if (!postData.id) {
-                    throw new Error('Post not found');
+                if (!userId || !/^\d+$/.test(userId)) {
+                    throw new Error('Invalid user ID');
                 }
 
                 const userResponse = await fetch(
-                    `https://jsonplaceholder.typicode.com/users/${postData.userId}`
+                    `https://jsonplaceholder.typicode.com/users/${userId}`
                 );
 
                 if (!userResponse.ok) {
-                    throw new Error('Author not found');
+                    throw new Error('User not found');
                 }
 
                 const userData = await userResponse.json();
 
-                setPost(postData);
-                setAuthor(userData);
+                if (!userData.id) {
+                    throw new Error('User not found');
+                }
+
+                const postsResponse = await fetch(
+                    `https://jsonplaceholder.typicode.com/posts?userId=${userId}`
+                );
+
+                if (!postsResponse.ok) {
+                    throw new Error('Could not fetch posts');
+                }
+
+                const postsData = await postsResponse.json();
+
+                setUser(userData);
+                setPosts(postsData);
 
             } catch (error) {
                 console.error(error);
@@ -55,12 +53,15 @@ export default function Blog() {
             }
         }
 
-        fetchPost();
-    }, [postId]);
+        fetchUser();
+    }, [userId]);
 
-    async function toggleComments() {
-        if (showComments) {
-            setShowComments(false);
+    async function toggleComments(postId) {
+        if (showComments[postId]) {
+            setShowComments(prev => ({
+                ...prev,
+                [postId]: false
+            }));
             return;
         }
 
@@ -75,8 +76,15 @@ export default function Blog() {
 
             const data = await response.json();
 
-            setComments(data);
-            setShowComments(true);
+            setComments(prev => ({
+                ...prev,
+                [postId]: data
+            }));
+
+            setShowComments(prev => ({
+                ...prev,
+                [postId]: true
+            }));
 
         } catch (error) {
             console.error(error);
@@ -84,46 +92,63 @@ export default function Blog() {
     }
 
     if (loading) {
-        return <p>Loading post...</p>;
+        return <p>Loading user...</p>;
     }
 
     if (error) {
-        return <p>Post not found.</p>;
+        return <p>User not found.</p>;
     }
 
     return (
-        <main id="single-post">
+        <main id="single-user">
+
             <Link className="backBtn" to="/">
-                Back to posts
+                Back to users
             </Link>
 
-            <article className="post">
-                <h2>{post.title}</h2>
+            <section className="user-details">
+                <h1>{user.name}</h1>
 
-                <p>{post.body}</p>
+                <p>Company: {user.company.name}</p>
 
-                <h4>Author: {author.name}</h4>
+                <p>Email: {user.email}</p>
 
-                <button
-                    className="comments-btn"
-                    onClick={toggleComments}
-                >
-                    {showComments ? 'Hide Comments' : 'Show Comments'}
-                </button>
+                <p>Website: {user.website}</p>
+            </section>
 
-                {showComments && (
-                    <section className="comments">
-                        <h3>Comments</h3>
+            <div id="user-posts">
+                {posts.map(post => (
+                    <article className="post" key={post.id}>
 
-                        {comments.map(comment => (
-                            <div className="comment" key={comment.id}>
-                                <h4>{comment.name}</h4>
-                                <p>{comment.body}</p>
-                            </div>
-                        ))}
-                    </section>
-                )}
-            </article>
+                        <h2>{post.title}</h2>
+
+                        <p>{post.body}</p>
+
+                        <button
+                            className="comments-btn"
+                            onClick={() => toggleComments(post.id)}
+                        >
+                            {showComments[post.id] ? 'Hide Comments' : 'Show Comments'}
+                        </button>
+
+                        {showComments[post.id] && (
+                            <section className="comments">
+                                <h3>Comments</h3>
+
+                                {comments[post.id]?.map(comment => (
+                                    <div className="comment" key={comment.id}>
+                                        <h4>{comment.name}</h4>
+
+                                        <p>{comment.body}</p>
+                                    </div>
+                                ))}
+                            </section>
+                        )}
+
+                    </article>
+                ))}
+            </div>
+
         </main>
     );
 }

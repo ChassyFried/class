@@ -1,5 +1,6 @@
-const postList = document.querySelector('#post-list');
-const singlePost = document.querySelector('#single-post');
+const userList = document.querySelector('#user-list');
+const singleUser = document.querySelector('#single-user');
+const userPosts = document.querySelector('#user-posts');
 
 function fetchData(url) {
     return fetch(url)
@@ -11,118 +12,148 @@ function fetchData(url) {
         });
 }
 
-function displayPost(post, user, container, showComments = false) {
+function displayUser(user) {
+    const article = document.createElement('article');
+    article.classList.add('user');
+
+    const name = document.createElement('h2');
+    name.textContent = user.name;
+
+    const company = document.createElement('p');
+    company.textContent = `Company: ${user.company.name}`;
+
+    const link = document.createElement('a');
+    link.textContent = 'View Posts';
+    link.href = `blog.html?id=${user.id}`;
+
+    article.appendChild(name);
+    article.appendChild(company);
+    article.appendChild(link);
+
+    userList.appendChild(article);
+}
+
+function displayUserDetails(user) {
+    const name = document.createElement('h1');
+    name.textContent = user.name;
+
+    const company = document.createElement('p');
+    company.textContent = `Company: ${user.company.name}`;
+
+    singleUser.appendChild(name);
+    singleUser.appendChild(company);
+}
+
+function displayPost(post) {
     const article = document.createElement('article');
     article.classList.add('post');
 
     const title = document.createElement('h2');
-
-    if (showComments) {
-        title.textContent = post.title;
-    } else {
-        const link = document.createElement('a');
-        link.textContent = post.title;
-        link.href = `blog.html?id=${post.id}`;
-        title.appendChild(link);
-    }
+    title.textContent = post.title;
 
     const body = document.createElement('p');
     body.textContent = post.body;
 
-    const author = document.createElement('h4');
-    author.textContent = `Author: ${user.name}`;
+    const button = document.createElement('button');
+    button.textContent = 'Show Comments';
+    button.classList.add('comments-btn');
 
     article.appendChild(title);
     article.appendChild(body);
-    article.appendChild(author);
+    article.appendChild(button);
 
-    if (showComments) {
-        const button = document.createElement('button');
-        button.textContent = 'Show Comments';
-        button.classList.add('comments-btn');
+    button.addEventListener('click', () => {
+        const existingComments = article.querySelector('.comments');
 
-        article.appendChild(button);
+        if (existingComments) {
+            existingComments.remove();
+            button.textContent = 'Show Comments';
+        } else {
+            button.disabled = true;
 
-        button.addEventListener('click', () => {
-            const existingComments = article.querySelector('.comments');
+            fetchData(`https://jsonplaceholder.typicode.com/comments?postId=${post.id}`)
+                .then(comments => {
+                    const section = document.createElement('section');
+                    section.classList.add('comments');
 
-            if (existingComments) {
-                existingComments.remove();
-                button.textContent = 'Show Comments';
-            } else {
-                fetchData(`https://jsonplaceholder.typicode.com/comments?postId=${post.id}`)
-                    .then(comments => {
-                        const section = document.createElement('section');
-                        section.classList.add('comments');
+                    const heading = document.createElement('h3');
+                    heading.textContent = 'Comments';
 
-                        const heading = document.createElement('h3');
-                        heading.textContent = 'Comments';
+                    section.appendChild(heading);
 
-                        section.appendChild(heading);
+                    comments.forEach(comment => {
+                        const commentDiv = document.createElement('div');
+                        commentDiv.classList.add('comment');
 
-                        comments.forEach(comment => {
-                            const commentDiv = document.createElement('div');
-                            commentDiv.classList.add('comment');
+                        const commentTitle = document.createElement('h4');
+                        commentTitle.textContent = comment.name;
 
-                            const commentTitle = document.createElement('h4');
-                            commentTitle.textContent = comment.name;
+                        const commentBody = document.createElement('p');
+                        commentBody.textContent = comment.body;
 
-                            const commentBody = document.createElement('p');
-                            commentBody.textContent = comment.body;
+                        commentDiv.appendChild(commentTitle);
+                        commentDiv.appendChild(commentBody);
 
-                            commentDiv.appendChild(commentTitle);
-                            commentDiv.appendChild(commentBody);
+                        section.appendChild(commentDiv);
+                    });
 
-                            section.appendChild(commentDiv);
-                        });
+                    article.appendChild(section);
+                    button.textContent = 'Hide Comments';
+                })
+                .catch(error => {
+                    console.error(error);
+                    button.textContent = 'Try Again';
+                })
+                .finally(() => {
+                    button.disabled = false;
+                });
+        }
+    });
 
-                        article.appendChild(section);
-                        button.textContent = 'Hide Comments';
-                    })
-                    .catch(error => console.error(error));
-            }
-        });
-    }
-
-    container.appendChild(article);
+    userPosts.appendChild(article);
 }
 
-if (postList) {
-    fetchData('https://jsonplaceholder.typicode.com/posts')
-        .then(posts => {
-            posts.forEach(post => {
-                fetchData(`https://jsonplaceholder.typicode.com/users/${post.userId}`)
-                    .then(user => {
-                        displayPost(post, user, postList);
-                    })
-                    .catch(error => console.error(error));
+if (userList) {
+    fetchData('https://jsonplaceholder.typicode.com/users')
+        .then(users => {
+            users.forEach(user => {
+                displayUser(user);
             });
         })
         .catch(error => console.error(error));
 }
 
-if (singlePost) {
+if (singleUser && userPosts) {
     const params = new URLSearchParams(window.location.search);
-    const postId = params.get('id');
+    const userId = params.get('id');
 
-    if (!postId || !/^\d+$/.test(postId)) {
-        singlePost.textContent = 'Post not found.';
+    if (!userId || !/^\d+$/.test(userId)) {
+        singleUser.textContent = 'User not found.';
     } else {
-        fetchData(`https://jsonplaceholder.typicode.com/posts/${postId}`)
-            .then(post => {
-                if (!post.id) {
-                    singlePost.textContent = 'Post not found.';
+        Promise.all([
+            fetchData(`https://jsonplaceholder.typicode.com/users/${userId}`),
+            fetchData(`https://jsonplaceholder.typicode.com/posts?userId=${userId}`)
+        ])
+            .then(([user, posts]) => {
+                if (!user.id) {
+                    singleUser.textContent = 'User not found.';
                     return;
                 }
 
-                return fetchData(`https://jsonplaceholder.typicode.com/users/${post.userId}`)
-                    .then(user => {
-                        displayPost(post, user, singlePost, true);
-                    });
+                displayUserDetails(user);
+
+                if (posts.length === 0) {
+                    userPosts.textContent = 'No posts found.';
+                    return;
+                }
+
+                posts.forEach(post => {
+                    displayPost(post);
+                });
             })
             .catch(error => {
                 console.error(error);
-                singlePost.textContent = 'Unable to load post.';
+                singleUser.textContent = 'Unable to load user.';
             });
     }
 }
